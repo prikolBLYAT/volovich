@@ -241,18 +241,35 @@ def get_attendance_report(
               min_attendance_pct, max_attendance_pct, limit)
 
     ATTENDANCE_REPORT_SQL = """
-    SELECT a.student_id, COUNT(DISTINCT a.schedule_id) AS total_classes,
-           COUNT(DISTINCT a.schedule_id) FILTER (WHERE a.mark = 1) AS attended_classes,
-           ROUND(100.0 * COUNT(DISTINCT a.schedule_id) FILTER (WHERE a.mark = 1)
-                 / COUNT(DISTINCT a.schedule_id), 2) AS attendance_percentage
+WITH stats AS (
+    SELECT
+        a.student_id,
+        COUNT(*) AS total_classes,
+        COUNT(*) FILTER (WHERE a.mark = 1) AS attended_classes
     FROM attendance a
     WHERE a.date BETWEEN %s AND %s
-      AND a.schedule_id = ANY(%s::uuid[]) AND a.student_id = ANY(%s::uuid[])
+      AND a.schedule_id = ANY(%s::uuid[])
+      AND a.student_id = ANY(%s::uuid[])
     GROUP BY a.student_id
-    HAVING ROUND(100.0 * COUNT(DISTINCT a.schedule_id) FILTER (WHERE a.mark = 1)
-                 / COUNT(DISTINCT a.schedule_id), 2) BETWEEN %s AND %s
-    ORDER BY attendance_percentage, total_classes DESC, a.student_id
-    LIMIT %s
+),
+result AS (
+    SELECT
+        student_id,
+        total_classes,
+        attended_classes,
+        ROUND(
+            100.0 * attended_classes / total_classes, 2
+        ) AS attendance_percentage
+    FROM stats
+)
+SELECT *
+FROM result
+WHERE attendance_percentage BETWEEN %s AND %s
+ORDER BY
+    attendance_percentage,
+    total_classes DESC,
+    student_id
+LIMIT %s;
     """
     with closing(get_pg_conn()) as pg_conn:
         with pg_conn.cursor(cursor_factory=RealDictCursor) as cur:
