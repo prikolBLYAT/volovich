@@ -1,0 +1,24 @@
+{
+    "name": "elasticsearch-cdc-sink",
+    "config": {
+        "connector.class": "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector",
+        "tasks.max": "1",
+        "topics.regex": "postgres\\.public\\..+",
+        "connection.url": "http://elasticsearch:9200",
+        "connection.username": "elastic",
+        "connection.password": "${file:/data/lab4/credentials.properties:elasticsearch}",
+        "schema.ignore": "true",
+        "key.ignore": "false",
+        "write.method": "UPSERT",
+        "behavior.on.null.values": "DELETE",
+        "flush.synchronously": "true",
+        "errors.tolerance": "none",
+        "transforms": "materialKey,unwrap,index",
+        "transforms.materialKey.type": "ru.volovich.lab4.MaterialKey",
+        "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+        "transforms.unwrap.delete.tombstone.handling.mode": "tombstone",
+        "transforms.index.type": "org.apache.kafka.connect.transforms.RegexRouter",
+        "transforms.index.regex": "^postgres\\.public\\.(.+)$",
+        "transforms.index.replacement": "$1"
+    }
+}

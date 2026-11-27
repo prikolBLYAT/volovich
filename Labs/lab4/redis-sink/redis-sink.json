@@ -1,0 +1,12 @@
+{
+    "name": "redis-students-sink",
+    "config": {
+        "connector.class": "ru.volovich.lab4.RedisSinkConnector",
+        "tasks.max": "1",
+        "topics": "postgres.public.students",
+        "redis.host": "redis",
+        "redis.port": "6379",
+        "redis.password": "${file:/data/lab4/credentials.properties:redis}",
+        "errors.tolerance": "none"
+    }
+}

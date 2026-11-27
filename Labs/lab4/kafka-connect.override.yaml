@@ -1,0 +1,7 @@
+services:
+  kafka-connect:
+    ports: !override
+      - "127.0.0.1:8083:8083"
+    environment:
+      CONNECT_CONFIG_PROVIDERS: file
+      CONNECT_CONFIG_PROVIDERS_FILE_CLASS: ru.volovich.lab4.Lab4SecretProvider
