@@ -1,0 +1,22 @@
+{
+    "name": "lab5-mongo-university-hierarchy",
+    "config": {
+        "connector.class": "com.mongodb.kafka.connect.MongoSinkConnector",
+        "tasks.max": "1",
+        "topics": "postgres.public.universities,postgres.public.institutes,postgres.public.departments",
+        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "transforms": "wrapKey",
+        "transforms.wrapKey.type": "org.apache.kafka.connect.transforms.HoistField$Key",
+        "transforms.wrapKey.field": "id",
+        "connection.uri": "${file:/data/lab5/credentials.properties:org_mongodb_uri}",
+        "org.pg.url": "${file:/data/lab5/credentials.properties:org_pg_url}",
+        "org.pg.user": "${file:/data/lab5/credentials.properties:org_pg_user}",
+        "org.pg.password": "${file:/data/lab5/credentials.properties:org_pg_password}",
+        "database": "db",
+        "collection": "university_hierarchy",
+        "consumer.override.auto.offset.reset": "latest",
+        "change.data.capture.handler": "ru.volovich.lab5.UniversityHierarchyHandler",
+        "bulk.write.ordered": "true",
+        "errors.tolerance": "none"
+    }
+}

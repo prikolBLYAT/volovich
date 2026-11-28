@@ -1,0 +1,11 @@
+services:
+  kafka-connect:
+    ports: !override
+      - "127.0.0.1:8083:8083"
+    volumes:
+      - ./data/lab5/credentials.properties:/data/lab5/credentials.properties:ro
+    environment:
+      CONNECT_CONFIG_PROVIDERS: file
+      CONNECT_CONFIG_PROVIDERS_FILE_CLASS: ru.volovich.lab4.Lab4SecretProvider
+      # Граф и оргструктура уже заполнены: при первом запуске читаем только новые события.
+      CONNECT_CONNECTOR_CLIENT_CONFIG_OVERRIDE_POLICY: ru.volovich.lab4.Lab5OffsetPolicy

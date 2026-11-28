@@ -25,4 +25,13 @@ class Lab4SecretProviderTest {
         assertThrows(ConfigException.class, () -> provider.get("/data/lab4/../other.properties", Set.of("redis")));
         assertThrows(ConfigException.class, () -> provider.get(intended, Set.of("redis", "unrelated")));
     }
+
+    @Test
+    void credentialsAreLimitedToTheirOwnLabFile() {
+        Lab4SecretProvider provider = new Lab4SecretProvider();
+        assertThrows(ConfigException.class, () -> provider.get("/data/lab4/credentials.properties", Set.of("mongodb_uri")));
+        assertThrows(ConfigException.class, () -> provider.get("/data/lab4/credentials.properties", Set.of("org_pg_password")));
+        assertThrows(ConfigException.class, () -> provider.get("/data/lab5/credentials.properties", Set.of("redis")));
+        assertThrows(ConfigException.class, () -> provider.get("/data/lab5/credentials.properties", Set.of("unrelated")));
+    }
 }
